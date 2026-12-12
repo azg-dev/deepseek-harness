@@ -113,15 +113,19 @@ export function apply(ctx: Context): void {
     }, BrowserBody)), 'ui-sidebar-browser.body')
   }
   if (desktop === undefined) installFrames(ctx, () => createIframePage, sessionId => ({ hostDriver: hostDriverFor(sessionId) }))
-  else ctx.inject(['workspaces', 'sessions', 'conversation'], (scope) => {
+  else ctx.inject(['workspaces'], (scope) => {
+    // The composer services arrive with the conversation plugins, after the tab registers; capture them when they do.
+    let composer: Context | undefined
+    scope.inject(['sessions', 'conversation'], (inner) => { composer = inner })
     installFrames(scope, sessionId => options => createElectronPage(options, desktop,
       signal => browserWorkspace(scope.workspaces.list, sessionId, signal)),
     sessionId => ({
       // Annotations enter the Session's composer as one atomic quote: readable chip, full bounded packet on send.
       annotationSink: (annotation) => {
-        const binding = scope.sessions.binding(sessionId)
+        if (composer === undefined) return false
+        const binding = composer.sessions.binding(sessionId)
         if (binding === undefined) return false
-        const input = scope.conversation.input.for(binding.ctx)
+        const input = composer.conversation.input.for(binding.ctx)
         if (!input.canInsertReferences()) return false
         return input.insertQuote(annotation.text, { label: annotation.label, title: annotation.title, body: annotation.comment })
       },
