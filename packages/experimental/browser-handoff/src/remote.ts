@@ -46,7 +46,8 @@ export class BrowserHandoffService extends TypertRemoteService {
   setDriver(request: BrowserHandoffSetDriverRequest): Promise<BrowserHandoffResult> {
     const guard = this.guardFor(request.sessionId)
     if (guard === undefined) return Promise.resolve(this.notLive(request.sessionId))
-    const registry = guard.registry(this.ctx.sessions.get(request.sessionId)!)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- branded SessionId is a string at runtime.
+    const registry = guard.registry(this.ctx.sessions.get(request.sessionId as any)!)
     if (request.driver === 'human') registry.takeOver(AGENT_TAB)
     else registry.handBack(AGENT_TAB, request.note ?? '')
     return Promise.resolve(this.current(guard, request.sessionId))
