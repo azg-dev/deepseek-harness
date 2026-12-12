@@ -84,7 +84,7 @@ export function apply(ctx: Context): void {
     }, () => undefined)
     scope.effect(() => async () => { hostHandoff = undefined; await (await mounted)?.() }, 'ui-sidebar-browser.handoff-remote')
   })
-  const hostDriverFor = (sessionId: string): ((driver: 'agent' | 'human') => void) | undefined => {
+  const hostDriverFor = (sessionId: string): (driver: 'agent' | 'human') => void => {
     return (driver) => {
       void hostHandoff?.setDriver({ sessionId, driver }).catch((error: unknown) => { console.error('Browser hand-off Host call failed', error) })
     }

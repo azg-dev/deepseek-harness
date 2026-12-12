@@ -49,7 +49,7 @@ export interface BrowserAnnotation {
 export interface BrowserFrame extends HostObservable<BrowserFrameState> {
   readonly sandbox?: BrowserSandboxControl
   /** Absent on carriers that cannot be shared with the agent. */
-  readonly handoff?: BrowserHandoffControl
+  readonly handoff?: BrowserHandoffControl | undefined
   /** @param target - validated HTTP(S) address; loading failures are published in state. */
   loadUrl(target: BrowserTarget): void
   /** Move backward when the provider reports an available entry. */

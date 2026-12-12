@@ -46,8 +46,8 @@ export class BrowserHandoffService extends TypertRemoteService {
   setDriver(request: BrowserHandoffSetDriverRequest): Promise<BrowserHandoffResult> {
     const guard = this.guardFor(request.sessionId)
     if (guard === undefined) return Promise.resolve(this.notLive(request.sessionId))
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- branded SessionId is a string at runtime.
-    const registry = guard.registry(this.ctx.sessions.get(request.sessionId as any)!)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the client face's ISessions hides get; this Host-only service is typed against the client Context.
+    const registry = guard.registry((this.ctx.sessions as any).get(request.sessionId)!)
     if (request.driver === 'human') registry.takeOver(AGENT_TAB)
     else registry.handBack(AGENT_TAB, request.note ?? '')
     return Promise.resolve(this.current(guard, request.sessionId))
@@ -66,13 +66,13 @@ export class BrowserHandoffService extends TypertRemoteService {
 
   private guardFor(sessionId: string): HostGuard | undefined {
     // The registry is keyed by the live Session object, so a Session that is not live has no browser to control.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- branded SessionId is a string at runtime.
-    return this.ctx.sessions.get(sessionId as any) === undefined ? undefined : getHostGuard()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the client face's ISessions hides get; this Host-only service is typed against the client Context.
+    return (this.ctx.sessions as any).get(sessionId) === undefined ? undefined : getHostGuard()
   }
 
   private current(guard: HostGuard, sessionId: string): BrowserHandoffResult {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see guardFor.
-    const session = this.ctx.sessions.get(sessionId as any)!
+    const session = (this.ctx.sessions as any).get(sessionId)!
     const value: BrowserHandoffState = { sessionId, driver: guard.registry(session).get(AGENT_TAB)?.driver ?? 'agent' }
     return { ok: true, value }
   }
