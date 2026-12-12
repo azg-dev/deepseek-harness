@@ -9,7 +9,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type { PreStepDecision } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageSource } from '@deepseek-ai/dsh-llm'
+import type { ContextFormed } from '@deepseek-ai/dsh-llm'
 import type { PreToolDecision } from '@deepseek-ai/dsh-tools'
 import { HostGuard } from './host-logic.ts'
 
@@ -33,8 +33,6 @@ export const Config: z<Config> = z.object({
   allowOrigins: z.array(z.string()).default([]),
   allowSubagents: z.boolean().default(false),
 })
-
-const SOURCE: MessageSource = { kind: 'browser-handoff' }
 
 let active: HostGuard | undefined
 
@@ -61,7 +59,7 @@ export function apply(ctx: Context, config: Config): void {
     if (text === undefined) return decision
     const notice = createUserMessage({
       content: [{ type: 'text', text }],
-      source: { ...SOURCE, form: 'notice', summary: 'browser hand-back' },
+      source: { kind: 'browser-handoff', form: 'notice', summary: 'browser hand-back' },
     })
     return { ...decision, messages: [...decision.messages, notice] }
   })
