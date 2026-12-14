@@ -1,0 +1,13 @@
+# Decepticon port example: tmux interactive terminals + specialist handoff delegation.
+# Requires tmux 3.2+ on PATH. See docs/decepticon-port.md.
+- insert:
+    - id: optional-terminal-registry
+      name: '@deepseek-ai/dsh-terminal'
+    - id: optional-terminal-tmux
+      name: '@deepseek-ai/dsh-terminal-tmux'
+    - id: optional-tool-terminal
+      name: '@deepseek-ai/dsh-tool-terminal'
+    - id: tool-subagent-handoff
+      name: '@deepseek-ai/dsh-tool-subagent-handoff'
+      config:
+        provider: spawn

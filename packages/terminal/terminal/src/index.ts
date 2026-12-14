@@ -27,6 +27,7 @@ export type {
   TerminalBackend,
   TerminalBackendSession,
   TerminalBackendSpawnSpec,
+  TerminalForegroundState,
   TerminalReadRequest,
   TerminalReadResult,
   TerminalSendOperation,

@@ -63,6 +63,19 @@ export interface TerminalSendRead {
   truncated: boolean
 }
 
+/** Foreground program state a backend observed when one send settled. */
+export interface TerminalForegroundState {
+  /** Foreground program name at settlement, as the backend reports it (for tmux, the pane's current command). */
+  command: string
+  /**
+   * True when the settled wait means an interactive program — not the top-level
+   * shell — holds the foreground and is waiting for more input. The session is
+   * mid-dialogue: the next send continues that program instead of starting a
+   * fresh command.
+   */
+  awaitingInput: boolean
+}
+
 /** Settled result for one foreground or background send. */
 export interface TerminalSendResult {
   /** Bounded rendered terminal delta remaining at settlement. */
@@ -73,6 +86,8 @@ export interface TerminalSendResult {
   sessionStatus: TerminalSessionStatus
   /** Whether output was dropped from the operation or retained scrollback. */
   truncated: boolean
+  /** Foreground program state at settlement, when the backend can inspect it. */
+  foreground?: TerminalForegroundState
 }
 
 /** Live backend-owned send; exactly one may be active per PTY session. */

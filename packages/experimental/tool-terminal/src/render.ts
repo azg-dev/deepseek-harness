@@ -31,6 +31,7 @@ interface RenderedSendResult {
   waitReason: 'stdin_read' | 'inferred_idle' | 'timeout' | 'session_exit'
   sessionStatus: RenderedSessionStatus
   truncated: boolean
+  foreground?: { command: string; awaitingInput: boolean }
 }
 
 interface RenderedSendRead {
@@ -122,9 +123,12 @@ export function renderSend(result: RenderedSendResult, maxBytes: number): string
   const status = result.sessionStatus.kind === 'running'
     ? 'running'
     : `exited code=${result.sessionStatus.exitCode ?? 'null'} signal=${result.sessionStatus.signal ?? 'null'}`
+  const interactive = result.foreground?.awaitingInput === true
+    ? `\n[interactive: ${result.foreground.command} is waiting for input; this session is mid-dialogue - reply with terminal_send on this session to continue it]`
+    : ''
   return boundBodyWithSuffix(
     output,
-    `\n[wait: ${result.waitReason}]\n[session: ${status}]`,
+    `\n[wait: ${result.waitReason}]\n[session: ${status}]${interactive}`,
     result.truncated,
     maxBytes,
   )

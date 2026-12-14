@@ -83,8 +83,12 @@ interface TerminalSendResult {
   sessionStatus: TerminalSessionStatus
   /** Whether output was dropped from the operation or retained scrollback. */
   truncated: boolean
+  /** Foreground program state at settlement, when the backend can inspect it. */
+  foreground?: TerminalForegroundState
 }
 ```
+
+`TerminalForegroundState` reports the foreground program name and, distinctly, whether an interactive program — not the top-level shell — holds the foreground waiting for input (`awaitingInput`), so tool consumers can tell "shell ready for the next command" from "mid-dialogue with a REPL or debugger". The tmux backend populates it; backends that cannot inspect the foreground omit it.
 
 ## Ownership and durability
 
